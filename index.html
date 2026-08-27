@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menuieiei - คิดเมนูให้หน่อย</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f3efe7;
+            font-family: "Courier New", monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            color: #222;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 430px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-family: Arial, sans-serif;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        /* ใบเสร็จ */
+        .receipt {
+            position: relative;
+            background: #fffdf8;
+            padding: 28px 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        /* ขอบหยักด้านบนและล่าง */
+        .receipt::before,
+        .receipt::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 10px;
+            background:
+                linear-gradient(
+                    135deg,
+                    transparent 6px,
+                    #fffdf8 0
+                ) 0 0 / 12px 12px repeat-x;
+        }
+
+        .receipt::before {
+            top: -6px;
+        }
+
+        .receipt::after {
+            bottom: -6px;
+            transform: rotate(180deg);
+        }
+
+        .shop-name {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .shop-info {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .line {
+            border-top: 2px dashed #333;
+            margin: 15px 0;
+        }
+
+        .question {
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+
+        .menu-name {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 18px 0 8px;
+            min-height: 45px;
+        }
+
+        .menu-type {
+            font-size: 13px;
+            color: #777;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 17px;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 22px;
+        }
+
+        .ingredients {
+            text-align: left;
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .ingredients-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        button {
+            border: none;
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: #222;
+            color: white;
+            font-family: "Courier New", monospace;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #444;
+        }
+
+        .hint {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            color: #888;
+            margin-top: 18px;
+        }
+
+        .date {
+            font-size: 11px;
+            color: #888;
+            margin-top: 12px;
+        }
+
+        /* Animation */
+        .shake {
+            animation: shake 0.35s ease;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="logo">MENU IEIEI</div>
+    <div class="subtitle">วันนี้กินอะไรดี?</div>
+
+    <div class="receipt" id="receipt">
+
+        <div class="shop-name">MENU RECEIPT</div>
+
+        <div class="shop-info">
+            YOUR DAILY FOOD DECISION
+        </div>
+
+        <div class="line"></div>
+
+        <div class="question">
+            ไม่รู้จะกินอะไรใช่ไหม?
+        </div>
+
+        <div class="menu-name" id="menuName">
+            กดปุ่มด้านล่าง
+        </div>
+
+        <div class="menu-type" id="menuType">
+            ให้เราคิดให้คุณ
+        </div>
+
+        <div class="line"></div>
+
+        <div class="price-row">
+            <span>PRICE</span>
+            <span class="price" id="price">-- ฿</span>
+        </div>
+
+        <div class="ingredients">
+            <div class="ingredients-title">INGREDIENTS</div>
+            <div id="ingredients">
+                ยังไม่ได้เลือกเมนู
+            </div>
+        </div>
+
+        <div class="line"></div>
+
+        <div class="price-row">
+            <span>TOTAL</span>
+            <span class="price" id="total">-- ฿</span>
+        </div>
+
+        <button onclick="randomMenu()">
+            🎲 คิดเมนูให้หน่อย
+        </button>
+
+        <div class="date" id="date"></div>
+
+    </div>
+
+    <div class="hint">
+        MENU IEIEI • NO MORE FOOD 고민
+    </div>
+
+</div>
+
+
+<script>
+
+    const menus = [
+        {
+            name: "ข้าวกะเพราไก่",
+            type: "อาหารตามสั่ง",
+            price: 55,
+            ingredients: "ไก่ • ใบกะเพรา • พริก • กระเทียม • ข้าว"
+        },
+        {
+            name: "ข้าวผัดหมู",
+            type: "อาหารจานเดียว",
+            price: 50,
+            ingredients: "หมู • ข้าว • ไข่ • แครอต • ต้นหอม"
+        },
+        {
+            name: "ผัดซีอิ๊ว",
+            type: "เส้น",
+            price: 55,
+            ingredients: "เส้นใหญ่ • หมู • ไข่ • คะน้า • ซีอิ๊ว"
+        },
+        {
+            name: "ราดหน้าหมู",
+            type: "เส้น",
+            price: 55,
+            ingredients: "เส้นใหญ่ • หมู • คะน้า • น้ำราดหน้า"
+        },
+        {
+            name: "สุกี้หมู",
+            type: "อาหารสุขภาพ",
+            price: 60,
+            ingredients: "หมู • วุ้นเส้น • ผักกาด • ไข่ • น้ำจิ้มสุกี้"
+        },
+        {
+            name: "ข้าวมันไก่",
+            type: "อาหารจานเดียว",
+            price: 50,
+            ingredients: "ไก่ • ข้าวมัน • แตงกวา • น้ำจิ้ม"
+        },
+        {
+            name: "ต้มยำกุ้ง",
+            type: "อาหารไทย",
+            price: 90,
+            ingredients: "กุ้ง • ตะไคร้ • ใบมะกรูด • เห็ด • มะนาว"
+        },
+        {
+            name: "ไข่เจียวหมูสับ",
+            type: "เมนูง่าย ๆ",
+            price: 45,
+            ingredients: "ไข่ • หมูสับ • ต้นหอม • ข้าว"
+        },
+        {
+            name: "ก๋วยเตี๋ยวหมู",
+            type: "ก๋วยเตี๋ยว",
+            price: 50,
+            ingredients: "เส้น • หมู • ลูกชิ้น • ผัก • น้ำซุป"
+        },
+        {
+            name: "ข้าวหมูทอด",
+            type: "อาหารจานเดียว",
+            price: 55,
+            ingredients: "หมู • กระเทียม • พริกไทย • ข้าว"
+        }
+    ];
+
+    function randomMenu() {
+
+        const receipt = document.getElementById("receipt");
+
+        // animation
+        receipt.classList.remove("shake");
+
+        void receipt.offsetWidth;
+
+        receipt.classList.add("shake");
+
+        // สุ่มเมนู
+        const randomIndex = Math.floor(Math.random() * menus.length);
+        const menu = menus[randomIndex];
+
+        // แสดงข้อมูล
+        document.getElementById("menuName").textContent = menu.name;
+        document.getElementById("menuType").textContent = menu.type;
+
+        document.getElementById("price").textContent =
+            menu.price + " ฿";
+
+        document.getElementById("total").textContent =
+            menu.price + " ฿";
+
+        document.getElementById("ingredients").textContent =
+            menu.ingredients;
+
+        // วันที่
+        const now = new Date();
+
+        const dateText =
+            now.toLocaleDateString("th-TH") +
+            " " +
+            now.toLocaleTimeString("th-TH", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        document.getElementById("date").textContent =
+            "DATE : " + dateText;
+    }
+
+</script>
+
+</body>
+</html>
